@@ -9,7 +9,18 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-
+  <section class="landing-page" id="landingPage" aria-label="Rider Guide welcome">
+    <div class="landing-card">
+      <div class="landing-icon" aria-hidden="true"><span>🛵</span><span>📦</span></div>
+      <p class="landing-kicker">Delivery Rider Assistant</p>
+      <h1>Manolo Fortich<br>Rider Guide</h1>
+      <p class="landing-description">Plan routes across 22 barangays and check weather conditions before every ride.</p>
+      <div class="landing-features" aria-label="App features">
+        <span>📍 Route planning</span><span>🌦️ Weather alerts</span><span>🛣️ Terrain notes</span>
+      </div>
+      <button class="preview-button" type="button" onclick="landingPage.classList.add('hidden')">Start</button>
+    </div>
+  </section>
 
   <script src="script.js"></script>
 </body>
