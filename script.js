@@ -438,11 +438,44 @@ const destSelect = $('destSelect');
 
 
 
+function setSheetState(expanded, hidden = false) {
+  const sidebar = $('sidebarPanel');
+  const open = !hidden && expanded;
+  sidebar.classList.toggle('sheet-hidden', hidden);
+  sidebar.classList.toggle('expanded', open);
+  if (!open) sidebar.scrollTop = 0;
+  document.querySelector('.mobile-sheet-handle').setAttribute('aria-expanded', String(open));
+  setText('sheetHint', open ? 'Tap to collapse controls' : 'Tap to expand controls');
+}
 
+const toggleSheetExpand = () => setSheetState(!$('sidebarPanel').classList.contains('expanded'), false);
 
+function mobileNav(tab) {
+  document.querySelectorAll('.mobile-bottom-nav .nav-item').forEach((el) => el.classList.remove('active'));
+  $(`nav-${tab}`)?.classList.add('active');
+  if (!document.querySelector('.app-container').classList.contains('mobile-mode')) return;
 
+  if (tab === 'map') {
+    setSheetState(false, true);
+    highlightMenuSection($('mapWrapper'));
+    return setTimeout(() => map.invalidateSize(), 200);
+  }
 
+  setSheetState(true, false);
+  const visible = (id) => $(id).style.display !== 'none';
+  const target = tab === 'route' ? 'card-route'
+    : tab === 'weather' ? (visible('routeBarangaysCard') ? 'routeBarangaysCard' : visible('weatherInfo') ? 'weatherInfo' : 'card-api')
+    : 'card-api';
+  $(target).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  highlightMenuSection($(target));
+}
 
+function highlightMenuSection(el) {
+  document.querySelectorAll('.menu-highlight').forEach((s) => s.classList.remove('menu-highlight'));
+  clearTimeout(navHighlightTimeout);
+  el.classList.add('menu-highlight');
+  navHighlightTimeout = setTimeout(() => el.classList.remove('menu-highlight'), 1600);
+}
 
 
 

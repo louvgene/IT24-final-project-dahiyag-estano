@@ -32,11 +32,13 @@
         </div>
      
     </header>
-
       <div class="workspace">
        
         <aside class="sidebar sheet-hidden" id="sidebarPanel"></aside>    
-        
+          <button type="button" class="mobile-sheet-handle" aria-expanded="false" onclick="toggleSheetExpand()">
+            <span class="drag-bar" aria-hidden="true"></span>
+            <span id="sheetHint">Tap to expand controls</span>
+          </button>   
 
 
 
@@ -90,13 +92,17 @@
 
 
         </aside>
-
                 <main class="map-wrapper" id="mapWrapper">
           <div id="map"></div>
           <div class="map-overlay-badge">Manolo Fortich Only</div>
         </main>        
       </div>
-
+      <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <button type="button" class="nav-item active" id="nav-map" onclick="mobileNav('map')"><span>🗺️</span><small>Map</small></button>
+        <button type="button" class="nav-item" id="nav-route" onclick="mobileNav('route')"><span>📍</span><small>Route</small></button>
+        <button type="button" class="nav-item" id="nav-weather" onclick="mobileNav('weather')"><span>🌦️</span><small>Weather</small></button>
+        <button type="button" class="nav-item" id="nav-api" onclick="mobileNav('api')"><span>🔑</span><small>API Key</small></button>
+      </nav>
     
   
 
