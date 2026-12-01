@@ -40,7 +40,14 @@
             <span id="sheetHint">Tap to expand controls</span>
           </button>   
 
-
+          <div class="card api-section" id="card-api">
+            <label for="apiKey">OpenWeatherMap API Key</label>
+            <div class="input-group">
+              <input type="password" id="apiKey" placeholder="Enter OpenWeatherMap key...">
+              <button type="button" id="saveKeyBtn" onclick="saveApiKey()">Save</button>
+            </div>
+            <small id="apiStatus">Weather is hidden until an API key is added.</small>
+          </div>
 
 
 

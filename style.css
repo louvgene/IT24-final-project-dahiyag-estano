@@ -46,11 +46,14 @@ body { background: #cbd5e1; color: #1e293b; height: 100dvh; overflow: hidden; }
   0%, 100% { outline: 3px solid transparent; outline-offset: 2px; box-shadow: none; }
   20%, 65% { outline: 3px solid #16a34a; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(22,163,74,.18); }
 }
-
-
+.api-section.api-key-required { border-color: #f59e0b; animation: api-key-highlight .7s ease-in-out 3; }
+@keyframes api-key-highlight { 50% { background: #fef3c7; box-shadow: 0 0 0 4px rgba(245,158,11,.25); } }
 label { display: block; font-size: .82rem; font-weight: 600; margin: 8px 0 5px; color: #475569; }
 select, input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: .95rem; background: #fff; }
-
+.input-group { display: flex; gap: 8px; }
+.input-group button { min-height: 44px; padding: 0 16px; background: #334155; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .9rem; }
+.input-group button:hover { background: #1e293b; }
+small { display: block; margin-top: 6px; font-size: .75rem; color: #64748b; }
 
 
 

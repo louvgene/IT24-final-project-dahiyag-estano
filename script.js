@@ -91,7 +91,36 @@ function toggleTheme() {
   localStorage.setItem('rider_guide_theme', theme);
 }
 
+const getWeatherApiKey = () => $('apiKey').value.trim();
 
+function hideWeatherPanels(message) {
+  $('weatherInfo').style.display = 'none';
+  $('routeBarangaysCard').style.display = 'none';
+  $('routeBarangaysList').innerHTML = '';
+  routeWaypointsLayer.clearLayers();
+  if (message) setText('apiStatus', message);
+}
+
+function saveApiKey() {
+  const key = getWeatherApiKey();
+  if (key) {
+    localStorage.setItem('owm_api_key', key);
+    setText('apiStatus', 'Status: API Key Saved ✅');
+    $('card-api').classList.remove('api-key-required');
+  } else {
+    localStorage.removeItem('owm_api_key');
+    hideWeatherPanels(NO_KEY);
+  }
+}
+
+function promptForWeatherApiKey() {
+  const card = $('card-api');
+  card.classList.remove('api-key-required');
+  void card.offsetWidth; // restart the CSS animation
+  card.classList.add('api-key-required');
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setTimeout(() => card.classList.remove('api-key-required'), 2200);
+}
 
 
 
