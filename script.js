@@ -122,7 +122,41 @@ function promptForWeatherApiKey() {
   setTimeout(() => card.classList.remove('api-key-required'), 2200);
 }
 
+const toRad = (deg) => (deg * Math.PI) / 180;
 
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getClosestRoutePoint(b, routeCoords) {
+  let closestIndex = 0, minDistance = Infinity;
+  routeCoords.forEach(([lat, lng], i) => {
+    const d = getDistanceKm(b.lat, b.lng, lat, lng);
+    if (d < minDistance) { minDistance = d; closestIndex = i; }
+  });
+  return { closestIndex, minDistance };
+}
+
+function findBarangaysAlongRoute(routeCoords, originBrgy, destBrgy) {
+  return manoloBarangays
+    .map((b) => {
+      const { closestIndex, minDistance } = getClosestRoutePoint(b, routeCoords);
+      const isOrigin = b.name === originBrgy.name;
+      const isDest = b.name === destBrgy.name;
+      const isRequiredBarangay = b.name === 'Tankulan';
+      if (!isOrigin && !isDest && !isRequiredBarangay && minDistance > 1) return null;
+      return {
+        ...b,
+        orderIndex: isOrigin ? -1 : isDest ? Infinity : closestIndex,
+        role: isOrigin ? 'Origin' : isDest ? 'Destination' : 'Pass-through'
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.orderIndex - b.orderIndex);
+}
 
 
 
