@@ -158,7 +158,67 @@ function findBarangaysAlongRoute(routeCoords, originBrgy, destBrgy) {
     .sort((a, b) => a.orderIndex - b.orderIndex);
 }
 
+const formatWeatherLocalDateTime = (ts, tzOffset, sliceStart = 0) =>
+  new Date((ts + tzOffset) * 1000).toISOString().slice(sliceStart, 16).replace('T', ' ');
 
+async function fetchOwmJson(endpoint, b) {
+  const apiKey = getWeatherApiKey();
+  if (!apiKey) throw new Error('An OpenWeatherMap API key is required to load weather.');
+  const response = await fetch(`https://api.openweathermap.org/data/2.5/${endpoint}?lat=${b.lat}&lon=${b.lng}&units=metric&appid=${apiKey}`);
+  if (!response.ok) {
+    throw new Error(response.status === 401 ? 'Invalid OpenWeatherMap API key.' : `Weather service returned status ${response.status}.`);
+  }
+  return response.json();
+}
+
+const parseWeather = (d) => ({
+  temp: d.main.temp.toFixed(1),
+  desc: d.weather[0].description,
+  wind: d.wind.speed,
+  icon: d.weather[0].icon,
+  main: d.weather[0].main
+});
+
+async function getBarangayWeatherData(b) {
+  const data = await fetchOwmJson('weather', b);
+  return { ...parseWeather(data), observedAt: formatWeatherLocalDateTime(data.dt, data.timezone, 11) };
+}
+
+async function getArrivalWeatherForecast(b, arrivalAt) {
+  const noForecast = 'Weather service returned no usable arrival forecast.';
+  const data = await fetchOwmJson('forecast', b);
+  if (!data?.city || !Number.isFinite(data.city.timezone) || !Array.isArray(data.list)) throw new Error(noForecast);
+
+  const forecasts = data.list.filter((item) => {
+    const w = item.weather?.[0];
+    return Number.isFinite(item.dt) && Number.isFinite(item.main?.temp) && Number.isFinite(item.wind?.speed) &&
+      ['main', 'description', 'icon'].every((k) => typeof w?.[k] === 'string');
+  });
+  if (!forecasts.length) throw new Error(noForecast);
+
+  const arrivalTs = Math.floor(arrivalAt.getTime() / 1000);
+  if (arrivalTs > Math.max(...forecasts.map((f) => f.dt)) + 90 * 60) {
+    throw new Error('Estimated arrival is outside the available 5-day weather forecast.');
+  }
+
+  const forecast = forecasts.reduce((best, f) => (Math.abs(f.dt - arrivalTs) < Math.abs(best.dt - arrivalTs) ? f : best));
+  const tz = data.city.timezone;
+  return {
+    ...parseWeather(forecast),
+    observedAt: formatWeatherLocalDateTime(forecast.dt, tz),
+    arrivalAt: formatWeatherLocalDateTime(arrivalTs, tz)
+  };
+}
+
+function getWeatherSeverity(w) {
+  if (['Thunderstorm', 'Rain'].includes(w.main) || w.wind > 10) {
+    return { level: 'danger', badgeClass: 'wp-danger', label: '🚨 Wet / Slippery Road', advisory: '🚨 Rider Advisory: Wet/Slippery roads! Wear rain gear and reduce speed on curves.' };
+  }
+  if (['Drizzle', 'Mist', 'Fog'].includes(w.main)) {
+    return { level: 'caution', badgeClass: 'wp-caution', label: '⚠️ Low Visibility / Mist', advisory: '⚠️ Rider Advisory: Low visibility/mist. Turn on headlights and keep safe braking distance.' };
+  }
+  return { level: 'safe', badgeClass: '', label: '✅ Clear Road Conditions', advisory: '✅ Rider Advisory: Good road visibility and safe riding conditions.' };
+}
 
 
 
