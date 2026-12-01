@@ -49,13 +49,6 @@
             <small id="apiStatus">Weather is hidden until an API key is added.</small>
           </div>
 
-
-
-
-
-
-
-
           <div class="card" id="card-route">
             <h3>📍 Barangay Route Planner</h3>
             <label for="originSelect">Origin Barangay (Pickup)</label>
@@ -65,7 +58,12 @@
             <button type="button" class="primary-btn" onclick="calculateRoute()">Calculate Route & Check Weather</button>
           </div>
 
-
+          <div class="card" id="routeInfo" style="display:none">
+            <h3>🛣️ Route Summary</h3>
+            <div class="stat-row"><span>Est. Distance:</span><strong id="routeDist">-- km</strong></div>
+            <div class="stat-row"><span>Est. Rider Time:</span><strong id="routeTime">-- mins</strong></div>
+            <div class="road-note" id="roadNote"></div>
+          </div>
 
 
 

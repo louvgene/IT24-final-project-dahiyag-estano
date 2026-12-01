@@ -326,7 +326,22 @@ const routeUsesMainRoad = (route) => getRouteSteps(route).some((s) => /sayre|hig
 const getEstimatedTravelSeconds = (route) => (Number.isFinite(route?.duration) && route.duration >= 0 ? route.duration : route.distance / (35 / 3.6));
 const isValidLatLngPair = (pt) => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1]) && Math.abs(pt[0]) <= 180 && Math.abs(pt[1]) <= 90;
 
-
+function renderRouteSummary(origin, dest, route) {
+  $('routeInfo').style.display = 'block';
+  if (origin.name === dest.name) {
+    setText('routeDist', '0.0 km');
+    setText('routeTime', '0 mins (Same barangay)');
+    return setText('roadNote', `Pickup and drop-off are both in ${origin.name}.`);
+  }
+  const roadNames = getRouteRoadNames(route);
+  setText('routeDist', `${(route.distance / 1000).toFixed(1)} km`);
+  setText('routeTime', `~${Math.max(1, Math.round(getEstimatedTravelSeconds(route) / 60))} mins (road route)`);
+  setText('roadNote', [
+    routeUsesMainRoad(route) ? 'Route includes a named main road.' : 'This route uses local roads; allow for steep, winding terrain.',
+    `Route: ${origin.name} → ${dest.name}. Dashed lines connect each barangay to the nearest drivable road.`,
+    `Roads: ${roadNames.length ? roadNames.join(' → ') : 'Some road sections are unnamed.'}`
+  ].join('\n'));
+}
 
 
 
