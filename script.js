@@ -50,12 +50,12 @@ fetch('https://nominatim.openstreetmap.org/search?q=Manolo+Fortich%2C+Bukidnon%2
   })
   .catch((error) => console.warn(`Municipal boundary unavailable: ${error.message}`));
 
-
-
-
-
-
-
+let routeLayer = null;
+let navHighlightTimeout = null;
+const markersLayer = L.layerGroup().addTo(map);
+const routeWaypointsLayer = L.layerGroup().addTo(map);
+const originSelect = $('originSelect');
+const destSelect = $('destSelect');
 
 manoloBarangays.forEach((b, i) => {
   originSelect.add(new Option(b.name, i));
@@ -67,13 +67,13 @@ manoloBarangays.forEach((b, i) => {
 originSelect.value = 20;
 destSelect.value = 2;
 
+window.addEventListener('DOMContentLoaded', () => {
+  applyTheme(localStorage.getItem('rider_guide_theme') === 'dark' ? 'dark' : 'light');
+  const savedKey = localStorage.getItem('owm_api_key');
+  if (savedKey) $('apiKey').value = savedKey;
+  setText('apiStatus', savedKey ? 'Status: API Key Loaded ✅' : NO_KEY);
+});
 
-let routeLayer = null;
-let navHighlightTimeout = null;
-const markersLayer = L.layerGroup().addTo(map);
-const routeWaypointsLayer = L.layerGroup().addTo(map);
-const originSelect = $('originSelect');
-const destSelect = $('destSelect');
 function applyTheme(theme) {
   const isDark = theme === 'dark';
   const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
