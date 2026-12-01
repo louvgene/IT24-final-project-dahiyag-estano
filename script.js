@@ -320,6 +320,11 @@ function findBarangaysAlongRoute(routeCoords, originBrgy, destBrgy) {
 
 
 
+const getRouteSteps = (route) => (Array.isArray(route?.legs) ? route.legs.flatMap((leg) => (Array.isArray(leg.steps) ? leg.steps : [])) : []);
+const getRouteRoadNames = (route) => [...new Set(getRouteSteps(route).map((s) => s.name).filter(Boolean))];
+const routeUsesMainRoad = (route) => getRouteSteps(route).some((s) => /sayre|highway|\bhwy\b|national|\bah\s*26\b|\bn\s*\d+\b/i.test(`${s.name || ''} ${s.ref || ''}`));
+const getEstimatedTravelSeconds = (route) => (Number.isFinite(route?.duration) && route.duration >= 0 ? route.duration : route.distance / (35 / 3.6));
+const isValidLatLngPair = (pt) => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1]) && Math.abs(pt[0]) <= 180 && Math.abs(pt[1]) <= 90;
 
 
 
@@ -338,8 +343,11 @@ function findBarangaysAlongRoute(routeCoords, originBrgy, destBrgy) {
 
 
 
-
-
+function clearRouteLayers() {
+  if (routeLayer) map.removeLayer(routeLayer);
+  routeLayer = null;
+  routeWaypointsLayer.clearLayers();
+}
 
 
 
