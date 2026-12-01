@@ -1,0 +1,3 @@
+:root { --navy: linear-gradient(145deg, #0f172a 0%, #1e293b 58%, #334155 100%); }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: #cbd5e1; color: #1e293b; height: 100dvh; overflow: hidden; }
