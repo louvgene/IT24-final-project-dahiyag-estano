@@ -65,7 +65,24 @@
             <div class="road-note" id="roadNote"></div>
           </div>
 
-
+          <div class="card" id="weatherInfo" style="display:none">
+            <h3 id="weatherTitle">🌦️ Destination Weather</h3>
+            <div class="weather-main">
+              <img id="weatherIcon" src="https://openweathermap.org/img/wn/03d@2x.png" alt="Weather Icon">
+              <div>
+                <div class="temp" id="weatherTemp">--°C</div>
+                <div class="desc" id="weatherDesc">--</div>
+              </div>
+            </div>
+            <div class="weather-comparison" id="weatherComparison" style="display:none">
+              <div><strong>Current weather</strong><span id="weatherCurrentSummary">--</span></div>
+              <div><strong>Weather at estimated arrival</strong><span id="weatherArrivalSummary">--</span></div>
+            </div>
+            <div class="stat-row"><span id="weatherTimeLabel">Observed at (local):</span><strong id="weatherObservedAt">--:--</strong></div>
+            <div class="stat-row" id="weatherArrivalRow" style="display:none"><span>Estimated arrival:</span><strong id="weatherArrivalAt">--</strong></div>
+            <div class="stat-row"><span>Wind Speed:</span><strong id="weatherWind">-- m/s</strong></div>
+            <div id="riderAdvisory" class="advisory safe">Rider Advisory: Clear to ride.</div>
+          </div>
 
 
 

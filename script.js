@@ -220,7 +220,23 @@ function getWeatherSeverity(w) {
   return { level: 'safe', badgeClass: '', label: '✅ Clear Road Conditions', advisory: '✅ Rider Advisory: Good road visibility and safe riding conditions.' };
 }
 
-
+function displayWeatherUI(w, name) {
+  const isArrival = Boolean(w.arrivalAt);
+  const sev = getWeatherSeverity(w);
+  $('weatherInfo').style.display = 'block';
+  $('weatherComparison').style.display = 'none';
+  setText('weatherTitle', isArrival ? '🌦️ Weather at Estimated Arrival' : '🌦️ Current Destination Weather');
+  setText('weatherTemp', `${w.temp}°C`);
+  setText('weatherDesc', `${name}: ${w.desc}`);
+  setText('weatherTimeLabel', isArrival ? 'Forecast for (local):' : 'Observed at (local):');
+  setText('weatherObservedAt', w.observedAt);
+  $('weatherArrivalRow').style.display = isArrival ? 'flex' : 'none';
+  if (isArrival) setText('weatherArrivalAt', w.arrivalAt);
+  setText('weatherWind', `${w.wind} m/s`);
+  $('weatherIcon').src = iconUrl(w.icon, '@2x');
+  $('riderAdvisory').className = `advisory ${sev.level}`;
+  setText('riderAdvisory', sev.advisory);
+}
 
 
 
