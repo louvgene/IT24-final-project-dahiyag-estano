@@ -32,9 +32,9 @@
         </div>
         <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" onclick="toggleTheme()"><span aria-hidden="true">🌙</span></button>     
     </header>
-      <div class="workspace">
-       
-        <aside class="sidebar sheet-hidden" id="sidebarPanel"></aside>    
+
+    <div class="workspace">
+        <aside class="sidebar sheet-hidden" id="sidebarPanel">
           <button type="button" class="mobile-sheet-handle" aria-expanded="false" onclick="toggleSheetExpand()">
             <span class="drag-bar" aria-hidden="true"></span>
             <span id="sheetHint">Tap to expand controls</span>
@@ -89,43 +89,9 @@
             <p class="sub-hint">Ordered from pickup to drop-off:</p>
             <div id="routeBarangaysList" class="brgy-weather-list"></div>
           </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         </aside>
-                <main class="map-wrapper" id="mapWrapper">
+
+        <main class="map-wrapper" id="mapWrapper">
           <div id="map"></div>
           <div class="map-overlay-badge">Manolo Fortich Only</div>
         </main>        
@@ -136,12 +102,6 @@
         <button type="button" class="nav-item" id="nav-weather" onclick="mobileNav('weather')"><span>🌦️</span><small>Weather</small></button>
         <button type="button" class="nav-item" id="nav-api" onclick="mobileNav('api')"><span>🔑</span><small>API Key</small></button>
       </nav>
-    
-  
-
-
-
-
     </div>
   </div>
 
