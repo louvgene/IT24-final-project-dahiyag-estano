@@ -112,7 +112,32 @@ small { display: block; margin-top: 6px; font-size: .75rem; color: #64748b; }
   .landing-icon { width: 72px; height: 72px; font-size: 1.7rem; }
 }
 
-
+/* Dark theme */
+body.dark-theme { background: #020617; color: #e2e8f0; color-scheme: dark; }
+body.dark-theme .app-container { background: #0f172a; border-color: #020617; }
+body.dark-theme .top-bar { background: #18382f; }
+body.dark-theme .sidebar { background: #0f172a; }
+body.dark-theme .card { background: #1e293b; border-color: #334155; }
+body.dark-theme .card h3, body.dark-theme label, body.dark-theme .road-note, body.dark-theme .brgy-item-weather, body.dark-theme .brgy-temp-pill, body.dark-theme .weather-comparison strong, body.dark-theme .weather-comparison span { color: #e2e8f0; }
+body.dark-theme select, body.dark-theme input, body.dark-theme select option { background: #0f172a; border-color: #475569; color: #f8fafc; }
+body.dark-theme .input-group button { background: #475569; }
+body.dark-theme .input-group button:hover { background: #64748b; }
+body.dark-theme small, body.dark-theme .sub-hint, body.dark-theme .desc, body.dark-theme .brgy-item-note { color: #cbd5e1; }
+body.dark-theme .weather-comparison > div { background: #334155; }
+body.dark-theme .stat-row { border-bottom-color: #334155; }
+body.dark-theme .road-note { background: #052e16; }
+body.dark-theme .temp, body.dark-theme .brgy-step-title { color: #f8fafc; }
+body.dark-theme .weather-main img, body.dark-theme .brgy-weather-left img { background: #334155; }
+body.dark-theme .brgy-weather-item { background: #0f172a; border-color: #0f172a; border-left-width: 4px; }
+body.dark-theme .brgy-weather-item.status-safe { border-left-color: #16a34a; }
+body.dark-theme .brgy-weather-item.status-caution { border-left-color: #eab308; }
+body.dark-theme .brgy-weather-item.status-danger { border-left-color: #dc2626; background: #3f1d24; }
+body.dark-theme .brgy-role-tag { background: #334155; color: #e2e8f0; }
+body.dark-theme .drag-bar { background: #64748b; }
+body.dark-theme .nav-item { color: #94a3b8; }
+body.dark-theme .nav-item.active { color: #bbf7d0; background: #14532d; }
+body.dark-theme .leaflet-tile-pane { filter: brightness(.65) invert(1) hue-rotate(180deg) saturate(.65); }
+body.dark-theme .leaflet-popup-content-wrapper, body.dark-theme .leaflet-popup-tip, body.dark-theme .leaflet-popup-content, body.dark-theme .leaflet-control-zoom a, body.dark-theme .leaflet-control-attribution { background: #1e293b; color: #e2e8f0; }
 
 
 
