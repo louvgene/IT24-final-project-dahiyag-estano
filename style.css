@@ -105,7 +105,12 @@ small { display: block; margin-top: 6px; font-size: .75rem; color: #64748b; }
 
 
 
-
+@media (max-width: 480px) {
+  .app-container { max-width: 100%; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+  .landing-page { padding: 0; }
+  .landing-card { width: 100%; height: 100dvh; padding: 28px 22px; border: 0; border-radius: 0; box-shadow: none; }
+  .landing-icon { width: 72px; height: 72px; font-size: 1.7rem; }
+}
 
 
 
