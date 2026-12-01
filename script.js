@@ -35,7 +35,20 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 map.fitBounds(manoloBounds, { padding: [16, 16] });
 
-
+fetch('https://nominatim.openstreetmap.org/search?q=Manolo+Fortich%2C+Bukidnon%2C+Philippines&format=geojson&polygon_geojson=1&limit=1')
+  .then((response) => {
+    if (!response.ok) throw new Error(`Boundary service returned status ${response.status}.`);
+    return response.json();
+  })
+  .then((data) => {
+    const geometry = data?.features?.[0]?.geometry;
+    if (!geometry) throw new Error('No municipal boundary geometry was returned.');
+    L.geoJSON(geometry, {
+      interactive: false,
+      style: { color: '#15803d', weight: 3, opacity: 1, fill: false }
+    }).addTo(map);
+  })
+  .catch((error) => console.warn(`Municipal boundary unavailable: ${error.message}`));
 
 
 
