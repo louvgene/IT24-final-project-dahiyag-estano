@@ -157,9 +157,8 @@ function findBarangaysAlongRoute(routeCoords, originBrgy, destBrgy) {
     .filter(Boolean)
     .sort((a, b) => a.orderIndex - b.orderIndex);
 }
-
-const formatWeatherLocalDateTime = (ts, tzOffset, sliceStart = 0) =>
-  new Date((ts + tzOffset) * 1000).toISOString().slice(sliceStart, 16).replace('T', ' ');
+const formatWeatherPstDateTime = (ts, includeDate = false) =>
+  new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', hour12: true, ...(includeDate ? { year: 'numeric', month: 'short', day: 'numeric' } : {}) }).format(new Date(ts * 1000));
 
 async function fetchOwmJson(endpoint, b) {
   const apiKey = getWeatherApiKey();
@@ -181,7 +180,7 @@ const parseWeather = (d) => ({
 
 async function getBarangayWeatherData(b) {
   const data = await fetchOwmJson('weather', b);
-  return { ...parseWeather(data), observedAt: formatWeatherLocalDateTime(data.dt, data.timezone, 11) };
+  return { ...parseWeather(data), observedAt: formatWeatherPstDateTime(data.dt) };
 }
 
 async function getArrivalWeatherForecast(b, arrivalAt) {
@@ -205,8 +204,8 @@ async function getArrivalWeatherForecast(b, arrivalAt) {
   const tz = data.city.timezone;
   return {
     ...parseWeather(forecast),
-    observedAt: formatWeatherLocalDateTime(forecast.dt, tz),
-    arrivalAt: formatWeatherLocalDateTime(arrivalTs, tz)
+    observedAt: formatWeatherPstDateTime(forecast.dt, true),
+    arrivalAt: formatWeatherPstDateTime(arrivalTs, true)
   };
 }
 
@@ -228,7 +227,7 @@ function displayWeatherUI(w, name) {
   setText('weatherTitle', isArrival ? '🌦️ Weather at Estimated Arrival' : '🌦️ Current Destination Weather');
   setText('weatherTemp', `${w.temp}°C`);
   setText('weatherDesc', `${name}: ${w.desc}`);
-  setText('weatherTimeLabel', isArrival ? 'Forecast for (local):' : 'Observed at (local):');
+  setText('weatherTimeLabel', isArrival ? 'Forecast (Philippine Standard Time):' : 'Observed (Philippine Standard Time):');
   setText('weatherObservedAt', w.observedAt);
   $('weatherArrivalRow').style.display = isArrival ? 'flex' : 'none';
   if (isArrival) setText('weatherArrivalAt', w.arrivalAt);
@@ -295,7 +294,7 @@ async function renderPassedBarangaysWeather(barangays, route = null, routeCoords
     results.forEach(({ b, weather, arrivalAt }, idx) => {
       const step = idx + 1;
       const sev = getWeatherSeverity(weather);
-      const timeText = arrivalAt ? `Estimated at ${weather.arrivalAt}` : `Observed at ${weather.observedAt} local time`;
+      const timeText = arrivalAt ? `Estimated at ${weather.arrivalAt} Philippine Standard Time` : `Observed at ${weather.observedAt} Philippine Standard Time`;
 
       const item = document.createElement('div');
       item.className = `brgy-weather-item status-${sev.level}`;
