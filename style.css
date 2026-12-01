@@ -73,7 +73,25 @@ small { display: block; margin-top: 6px; font-size: .75rem; color: #64748b; }
 .advisory.caution { background: #fef9c3; color: #854d0e; }
 .advisory.danger { background: #fee2e2; color: #991b1b; }
 
-
+/* Route barangays */
+.sub-hint { font-size: .78rem; color: #64748b; margin-bottom: 10px; }
+.brgy-weather-list { display: flex; flex-direction: column; gap: 8px; }
+.brgy-weather-item { display: flex; flex-direction: column; gap: 4px; padding: 10px; background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #15803d; border-radius: 8px; }
+.brgy-weather-item.status-safe { border-left-color: #16a34a; }
+.brgy-weather-item.status-caution { border-left-color: #eab308; }
+.brgy-weather-item.status-danger { border-left-color: #dc2626; background: #fef2f2; }
+.brgy-item-header, .brgy-item-weather { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.brgy-item-weather { font-size: .82rem; color: #334155; }
+.brgy-step-title, .brgy-temp-pill { font-weight: 700; color: #0f172a; }
+.brgy-step-title { font-size: .88rem; }
+.brgy-temp-pill { font-size: .9rem; }
+.brgy-role-tag { font-size: .68rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #e2e8f0; color: #334155; text-transform: uppercase; }
+.brgy-weather-left { display: flex; align-items: center; gap: 6px; }
+.brgy-weather-left img { width: 30px; height: 30px; background: #e2e8f0; border-radius: 50%; }
+.brgy-item-note { font-size: .74rem; color: #475569; }
+.route-wp-badge { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: #0f172a; color: #fff; border: 2px solid #fff; border-radius: 50%; font-size: .75rem; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.route-wp-badge.wp-danger { background: #dc2626; }
+.route-wp-badge.wp-caution { background: #d97706; }
 
 
 

@@ -271,7 +271,54 @@ function quickWeather(index) {
   fetchWeather(manoloBarangays[index]);
 }
 
+async function renderPassedBarangaysWeather(barangays, route = null, routeCoords = null) {
+  const listEl = $('routeBarangaysList');
+  if (!getWeatherApiKey()) return hideWeatherPanels(NO_KEY);
 
+  $('routeBarangaysCard').style.display = 'block';
+  setText('passedCount', barangays.length);
+  listEl.innerHTML = '<small>Loading weather along route...</small>';
+
+  try {
+    const routeSeconds = route ? getEstimatedTravelSeconds(route) : 0;
+    const hasCoords = route && Array.isArray(routeCoords) && routeCoords.length > 1;
+    const results = await Promise.all(barangays.map(async (b) => {
+      if (!hasCoords) return { b, weather: await getBarangayWeatherData(b), arrivalAt: null };
+      const { closestIndex } = getClosestRoutePoint(b, routeCoords);
+      const arrivalAt = new Date(Date.now() + routeSeconds * (closestIndex / (routeCoords.length - 1)) * 1000);
+      return { b, weather: await getArrivalWeatherForecast(b, arrivalAt), arrivalAt };
+    }));
+
+    listEl.innerHTML = '';
+    routeWaypointsLayer.clearLayers();
+
+    results.forEach(({ b, weather, arrivalAt }, idx) => {
+      const step = idx + 1;
+      const sev = getWeatherSeverity(weather);
+      const timeText = arrivalAt ? `Estimated at ${weather.arrivalAt}` : `Observed at ${weather.observedAt} local time`;
+
+      const item = document.createElement('div');
+      item.className = `brgy-weather-item status-${sev.level}`;
+      item.innerHTML = `
+        <div class="brgy-item-header"><span class="brgy-step-title">${step}. Brgy. ${b.name}</span><span class="brgy-role-tag">${b.role}</span></div>
+        <div class="brgy-item-weather">
+          <div class="brgy-weather-left"><img src="${iconUrl(weather.icon)}" alt="${weather.desc}"><span>${weather.desc} • Wind ${weather.wind} m/s</span></div>
+          <span class="brgy-temp-pill">${weather.temp}°C</span>
+        </div>
+        <small>${timeText}</small>
+        <div class="brgy-item-note">${sev.label}</div>`;
+      listEl.appendChild(item);
+
+      L.marker([b.lat, b.lng], {
+        icon: L.divIcon({ className: '', html: `<div class="route-wp-badge ${sev.badgeClass}">${step}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] })
+      })
+        .bindPopup(`<strong>Stop #${step}: Brgy. ${b.name} (${b.role})</strong><br>🌡️ <b>${weather.temp}°C</b> — ${weather.desc}<br>🕒 ${timeText}<br>💨 Wind: ${weather.wind} m/s<br><small>${sev.label}</small>`)
+        .addTo(routeWaypointsLayer);
+    });
+  } catch {
+    listEl.innerHTML = '<small style="color:#dc2626;">Could not load route weather. Check your API key.</small>';
+  }
+}
 
 
 
