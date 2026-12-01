@@ -57,10 +57,15 @@ fetch('https://nominatim.openstreetmap.org/search?q=Manolo+Fortich%2C+Bukidnon%2
 
 
 
-
-
-
-
+manoloBarangays.forEach((b, i) => {
+  originSelect.add(new Option(b.name, i));
+  destSelect.add(new Option(b.name, i));
+  L.circleMarker([b.lat, b.lng], { radius: 6, fillColor: '#15803d', color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.9 })
+    .addTo(markersLayer)
+    .bindPopup(`<strong>Brgy. ${b.name}</strong>`, { closeButton: false });
+});
+originSelect.value = 20;
+destSelect.value = 2;
 
 
 let routeLayer = null;
@@ -69,7 +74,22 @@ const markersLayer = L.layerGroup().addTo(map);
 const routeWaypointsLayer = L.layerGroup().addTo(map);
 const originSelect = $('originSelect');
 const destSelect = $('destSelect');
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  const button = $('themeToggle');
+  document.body.classList.toggle('dark-theme', isDark);
+  button.setAttribute('aria-pressed', String(isDark));
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.innerHTML = `<span aria-hidden="true">${isDark ? '☀️' : '🌙'}</span>`;
+}
 
+function toggleTheme() {
+  const theme = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
+  applyTheme(theme);
+  localStorage.setItem('rider_guide_theme', theme);
+}
 
 
 

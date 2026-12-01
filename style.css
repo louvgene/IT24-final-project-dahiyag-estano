@@ -54,7 +54,8 @@ select, input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px s
 
 
 
-
+.primary-btn { width: 100%; min-height: 46px; margin-top: 14px; padding: 12px; background: #15803d; color: #fff; border: none; border-radius: 8px; font-size: .95rem; font-weight: 600; cursor: pointer; }
+.primary-btn:hover { background: #166534; }
 
 
 
