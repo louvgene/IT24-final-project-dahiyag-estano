@@ -238,7 +238,38 @@ function displayWeatherUI(w, name) {
   setText('riderAdvisory', sev.advisory);
 }
 
+async function fetchWeather(b) {
+  if (!getWeatherApiKey()) return hideWeatherPanels(NO_KEY);
+  $('weatherInfo').style.display = 'block';
+  setText('weatherDesc', 'Loading current weather...');
+  try {
+    displayWeatherUI(await getBarangayWeatherData(b), b.name);
+  } catch (error) {
+    $('weatherInfo').style.display = 'none';
+    setText('apiStatus', `Weather unavailable: ${error.message}`);
+  }
+}
 
+async function fetchArrivalWeather(b, arrivalAt) {
+  $('weatherInfo').style.display = 'block';
+  setText('weatherTitle', '🌦️ Weather at Estimated Arrival');
+  setText('weatherDesc', 'Loading current weather and arrival forecast...');
+  try {
+    const [current, forecast] = await Promise.all([getBarangayWeatherData(b), getArrivalWeatherForecast(b, arrivalAt)]);
+    displayWeatherUI(forecast, b.name);
+    $('weatherComparison').style.display = 'grid';
+    $('weatherCurrentSummary').innerHTML = `${current.temp}°C — ${current.desc}<br>Wind ${current.wind} m/s`;
+    $('weatherArrivalSummary').innerHTML = `${forecast.temp}°C — ${forecast.desc}<br>Arrival ${forecast.arrivalAt}`;
+  } catch (error) {
+    $('weatherInfo').style.display = 'none';
+    setText('apiStatus', `Arrival forecast unavailable: ${error?.message || 'Unexpected weather service error.'}`);
+  }
+}
+
+function quickWeather(index) {
+  destSelect.value = index;
+  fetchWeather(manoloBarangays[index]);
+}
 
 
 
