@@ -477,8 +477,19 @@ function highlightMenuSection(el) {
   navHighlightTimeout = setTimeout(() => el.classList.remove('menu-highlight'), 1600);
 }
 
+const mobileLayout = matchMedia('(max-width: 767px)');
+function applyLayout() {
+  const mobile = mobileLayout.matches;
+  document.querySelector('.app-container').classList.toggle('mobile-mode', mobile);
+  $('sidebarPanel').classList.toggle('sheet-hidden', mobile);
+  $('sidebarPanel').classList.remove('expanded');
+  map.invalidateSize();
+}
+
+mobileLayout.addEventListener('change', applyLayout);
 window.addEventListener('resize', () => map.invalidateSize());
 window.addEventListener('load', () => {
+   applyLayout();
   map.invalidateSize();
   map.fitBounds(manoloBounds, { padding: [16, 16] });
 });

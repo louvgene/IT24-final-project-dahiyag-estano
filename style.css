@@ -112,6 +112,19 @@ small { display: block; margin-top: 6px; font-size: .75rem; color: #64748b; }
   .landing-icon { width: 72px; height: 72px; font-size: 1.7rem; }
 }
 
+@media (min-width: 768px) {
+  .app-container { width: calc(100vw - 32px); max-width: none; height: calc(100dvh - 32px); border-width: 1px; border-radius: 18px; }
+  .workspace { flex-direction: row; }
+  .sidebar, .sidebar.expanded, .sidebar.sheet-hidden { position: relative; inset: auto; width: 360px; max-height: none; height: 100%; padding: 18px; overflow-y: auto; transform: none; border-radius: 0; pointer-events: auto; }
+  .mobile-sheet-handle, .mobile-bottom-nav { display: none; }
+  .map-wrapper { min-width: 0; }
+  .landing-page { padding: 32px; }
+  .landing-card { width: min(900px, calc(100vw - 64px)); height: auto; max-height: calc(100dvh - 64px); padding: 48px 56px; border-width: 2px; border-radius: 28px; }
+  .landing-card h1 { font-size: clamp(3rem, 5vw, 4.5rem); }
+  .landing-description { max-width: 560px; font-size: 1.05rem; }
+  .preview-button { width: min(360px, 100%); margin: 0 auto; }
+}
+
 /* Dark theme */
 body.dark-theme { background: #020617; color: #e2e8f0; color-scheme: dark; }
 body.dark-theme .app-container { background: #0f172a; border-color: #020617; }
