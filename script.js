@@ -349,7 +349,94 @@ function renderRouteSummary(origin, dest, route) {
 
 
 
+async function calculateRoute() {
+  const origin = manoloBarangays[originSelect.value];
+  const dest = manoloBarangays[destSelect.value];
+  const hasKey = Boolean(getWeatherApiKey());
 
+  hideWeatherPanels(hasKey ? undefined : NO_KEY);
+  if (!hasKey) promptForWeatherApiKey();
+  clearRouteLayers();
+
+  if (origin.name === dest.name) {
+    routeLayer = L.circleMarker([origin.lat, origin.lng], { radius: 8, color: '#ffffff', weight: 3, fillColor: '#166534', fillOpacity: 1 }).addTo(map);
+    map.setView([origin.lat, origin.lng], Math.max(map.getZoom(), 14));
+    renderRouteSummary(origin, dest, null);
+    if (hasKey) {
+      await renderPassedBarangaysWeather([{ ...dest, role: 'Origin & Destination' }]);
+      await fetchWeather(dest);
+    }
+    return;
+  }
+
+  $('routeInfo').style.display = 'block';
+  setText('routeDist', '-- km');
+  setText('routeTime', '-- mins');
+  setText('roadNote', 'Finding a road route...');
+
+  let route, coords, snappedOrigin, snappedDestination;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?radiuses=1000;1000&overview=full&geometries=geojson&steps=true&alternatives=3`;
+    const res = await fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timeout));
+    if (!res.ok) throw new Error(`Routing service returned status ${res.status}.`);
+
+    const data = await res.json();
+    if (data?.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) {
+      throw new Error(data?.message || 'No drivable road route was found between these barangays.');
+    }
+    if (!Array.isArray(data.waypoints) || data.waypoints.length !== 2) {
+      throw new Error('The routing service did not return snapped locations for the selected barangays.');
+    }
+
+    const [oLoc, dLoc] = data.waypoints.map((w) => w.location);
+    if (!isValidLatLngPair(oLoc) || !isValidLatLngPair(dLoc)) throw new Error('The routing service returned invalid snapped locations.');
+    snappedOrigin = [oLoc[1], oLoc[0]];
+    snappedDestination = [dLoc[1], dLoc[0]];
+
+    const validRoutes = data.routes.filter((c) =>
+      c && Number.isFinite(c.distance) && c.distance > 0 &&
+      Array.isArray(c.geometry?.coordinates) && c.geometry.coordinates.length >= 2 &&
+      c.geometry.coordinates.every(isValidLatLngPair)
+    );
+    if (!validRoutes.length) throw new Error('The routing service returned no valid road geometry.');
+
+    const preferred = origin.name === 'Kalugmanan' && dest.name === 'Dahilayan'
+      ? validRoutes.find((c) => getRouteRoadNames(c).some((n) => /sankanan.*kalugmanan|kalugmanan.*sankanan/i.test(n)))
+      : undefined;
+    route = preferred || validRoutes.reduce((fast, c) => (getEstimatedTravelSeconds(c) < getEstimatedTravelSeconds(fast) ? c : fast));
+    coords = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+  } catch (error) {
+    const message = error?.name === 'AbortError' ? 'Routing request timed out. Please try again.' : (error?.message || 'An unexpected routing error occurred.');
+    return setText('roadNote', `Road route unavailable: ${message}`);
+  }
+
+  const originPoint = [origin.lat, origin.lng];
+  const destPoint = [dest.lat, dest.lng];
+  const dot = (pt, fillColor, weight, popup) => L.circleMarker(pt, { radius: 8, color: '#ffffff', weight, fillColor, fillOpacity: 1 }).bindPopup(popup);
+  const routeGroup = L.featureGroup([
+    L.polyline(coords, { color: '#2563eb', weight: 5 }),
+    dot(originPoint, '#16a34a', 2, `Pickup: ${origin.name}`),
+    dot(destPoint, '#14532d', 2, `Drop-off: ${dest.name}`)
+  ]);
+  const accessLine = (pts, tip) => routeGroup.addLayer(L.polyline(pts, { color: '#a3e635', weight: 4, dashArray: '6 6' }).bindTooltip(tip));
+  if (getDistanceKm(...originPoint, ...snappedOrigin) > 0.01) accessLine([originPoint, snappedOrigin], 'Pickup access to nearest drivable road');
+  if (getDistanceKm(...destPoint, ...snappedDestination) > 0.01) accessLine([snappedDestination, destPoint], 'Nearest drivable road to drop-off');
+
+  routeLayer = routeGroup.addTo(map);
+  map.fitBounds(routeLayer.getBounds(), { padding: [45, 45] });
+  renderRouteSummary(origin, dest, route);
+
+  if (hasKey) {
+    const arrivalAt = new Date(Date.now() + getEstimatedTravelSeconds(route) * 1000);
+    await Promise.all([
+      renderPassedBarangaysWeather(findBarangaysAlongRoute(coords, origin, dest), route, coords),
+      fetchArrivalWeather(dest, arrivalAt)
+    ]);
+  }
+}
 
 
 
